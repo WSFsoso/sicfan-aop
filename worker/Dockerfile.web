@@ -1,0 +1,22 @@
+FROM node:24-bookworm-slim
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends ca-certificates git && \
+    rm -rf /var/lib/apt/lists/* && \
+    npm install --global \
+      @deepseek-ai/dsh@0.2.2-rc.3 \
+      pnpm@11.28.5 && \
+    npm cache clean --force
+
+WORKDIR /workspace
+COPY dsh-web-entrypoint.sh /usr/local/bin/dsh-web-entrypoint
+RUN chmod 0755 /usr/local/bin/dsh-web-entrypoint && \
+    mkdir -p /dsh-home /workspace && \
+    chown -R node:node /dsh-home /workspace
+
+USER node
+ENV DSH_HOME=/dsh-home \
+    HOME=/dsh-home \
+    XDG_CACHE_HOME=/dsh-home/.cache
+EXPOSE 3080
+ENTRYPOINT ["/usr/local/bin/dsh-web-entrypoint"]

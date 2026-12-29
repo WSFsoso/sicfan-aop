@@ -1,0 +1,45 @@
+# Hub image with a supervised per-user DSH runtime (single-node production shape).
+# The hub process owns both the API (8000) and the embedded workspace gateway (3080);
+# the gateway is published only on the host loopback and must sit behind TLS.
+#
+# Node.js is installed from the official nodejs.org release tarball with SHA-256
+# verification instead of a second base image, so the image builds from a single
+# Python base and is easy to pull/rebuild behind mirrors or restricted networks.
+FROM python:3.13-slim-bookworm
+
+ARG NODE_VERSION=24.22.3
+ARG DSH_VERSION=0.2.2-rc.3
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    HUB_DSH_NODE_BIN=/usr/local/bin/node \
+    HUB_DSH_ENTRY_BIN=/usr/local/lib/node_modules/@deepseek-ai/dsh/lib/bin.js
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends ca-certificates curl git xz-utils && \
+    rm -rf /var/lib/apt/lists/* && \
+    curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz" -o "/tmp/node-v${NODE_VERSION}-linux-x64.tar.xz" && \
+    curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/SHASUMS256.txt" -o /tmp/SHASUMS256.txt && \
+    (cd /tmp && grep " node-v${NODE_VERSION}-linux-x64.tar.xz$" SHASUMS256.txt | sha256sum -c -) && \
+    tar -xJf "/tmp/node-v${NODE_VERSION}-linux-x64.tar.xz" -C /usr/local --strip-components=1 && \
+    rm -f "/tmp/node-v${NODE_VERSION}-linux-x64.tar.xz" /tmp/SHASUMS256.txt && \
+    npm install --global "@deepseek-ai/dsh@${DSH_VERSION}" pnpm@11.28.5 && \
+    npm cache clean --force && \
+    ln -sf /usr/local/lib/node_modules/@deepseek-ai/dsh/lib/bin.js /usr/local/bin/dsh && \
+    groupadd --gid 10001 aop && \
+    useradd --uid 10001 --gid 10001 --no-create-home --home-dir /home/aop --shell /usr/sbin/nologin aop
+
+WORKDIR /app
+COPY pyproject.toml ./
+COPY hub ./hub
+COPY web ./web
+COPY alembic.ini ./
+COPY alembic ./alembic
+RUN pip install --no-cache-dir . && \
+    mkdir -p /data /dsh/home /dsh/workspaces /dsh/logs /home/aop && \
+    chown -R 10001:10001 /data /dsh /home/aop
+
+USER 10001:10001
+EXPOSE 8000 3080
+VOLUME ["/data", "/dsh"]
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn hub.main:app --host 0.0.0.0 --port 8000 --workers 1 --proxy-headers"]

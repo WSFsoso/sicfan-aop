@@ -1,0 +1,14 @@
+[Unit]
+Description=SicFAN local health probe with state-change alerts
+After=aop.service
+
+[Service]
+Type=oneshot
+# Optional drop-in /etc/aop-healthcheck.env can set:
+#   AOP_ALERT_WEBHOOK=https://hooks.example.com/aop
+#   AOP_HEALTH_URL=http://127.0.0.1:8787/readyz
+Environment=AOP_HEALTH_URL=http://127.0.0.1:8787/readyz
+EnvironmentFile=-/etc/aop-healthcheck.env
+StateDirectory=aop-healthcheck
+ExecStart=/usr/local/bin/aop-healthcheck
+TimeoutStartSec=60

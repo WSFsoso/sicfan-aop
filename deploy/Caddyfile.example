@@ -1,0 +1,60 @@
+# Caddy reverse proxy template for AOP single-node production deployment.
+#
+# Topology:
+#   hub.example.com    -> AOP console/API on 127.0.0.1:8000
+#   alice.example.com  -> controlled workspace gateway on 127.0.0.1:3080
+#   bob.example.com    -> same gateway; the Host header selects the workspace
+#
+# Requirements:
+#   - DNS A/AAAA records for every hostname point at this server.
+#   - Ports 80 and 443 are reachable; Caddy obtains certificates automatically.
+#   - Hub container ports are published only on loopback (compose.prod.yaml).
+#   - Add one workspace site block per user; never expose 127.0.0.1:3080 directly.
+#
+# Reload: caddy validate --config /etc/caddy/Caddyfile && systemctl reload caddy
+
+{
+    email ops@example.com
+}
+
+# Shared settings for per-user DSH workspaces.
+(workspace_site) {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:3080 {
+        # Preserve the public hostname so the gateway can map Host -> workspace.
+        header_up Host {host}
+        header_up X-Forwarded-Proto {scheme}
+        header_up X-Forwarded-Host {host}
+        # DSH web uses long-lived WebSocket connections.
+        flush_interval -1
+    }
+    header {
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options "nosniff"
+        -Server
+    }
+}
+
+# AOP hub console and API.
+hub.example.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8000 {
+        header_up Host {host}
+        header_up X-Forwarded-Proto {scheme}
+        header_up X-Forwarded-Host {host}
+    }
+    header {
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options "nosniff"
+        -Server
+    }
+}
+
+# One block per DSH workspace user (host must match the bound dsh_web_url).
+alice.example.com {
+    import workspace_site
+}
+
+bob.example.com {
+    import workspace_site
+}

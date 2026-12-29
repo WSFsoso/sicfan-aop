@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  backend-pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install server package with dev deps
+        run: pip install -e "./server[dev]"
+      - name: Run pytest
+        working-directory: server
+        run: python -m pytest -o addopts="" -q -p no:warnings
+      - name: Verify plugin lock manifest
+        run: python scripts/plugin_lock.py verify
+      - name: Python syntax check
+        run: python -m py_compile lab/rag/*.py scripts/*.py
+
+  node-and-web-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Terminal plugin tests
+        working-directory: plugins/aop-terminal
+        run: node --test test.mjs
+      - name: Worker tests
+        working-directory: worker
+        run: node --test lib.test.mjs
+      - name: Frontend and plugin syntax checks
+        run: |
+          node --check server/web/app.js
+          node --check plugins/aop-terminal/lib/index.js
+          node --check plugins/aop-terminal/connector/lib.mjs

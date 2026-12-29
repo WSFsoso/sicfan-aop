@@ -1,0 +1,34 @@
+{
+  "name": "aop-dsh-terminal",
+  "version": "0.1.0",
+  "description": "SicFAN terminal connector as a DeepSeek Harness bundle: one-time pairing, status, and task connector",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./client": "./lib/client.js"
+  },
+  "files": [
+    "lib",
+    "connector",
+    "cordis.patch.yml",
+    "README.md",
+    "native",
+    "scripts",
+    "docs"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  },
+  "scripts": {
+    "test": "node --test test.mjs connector/lib.test.mjs"
+  },
+  "license": "MIT"
+}

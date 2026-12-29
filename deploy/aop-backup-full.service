@@ -1,0 +1,22 @@
+[Unit]
+Description=SicFAN encrypted full backup (SQLite + DSH_HOME + workspace + env)
+After=aop.service
+
+[Service]
+Type=oneshot
+# Runs as root so it can read /etc/aop.env (0600). Override paths with
+# environment variables in a drop-in (systemctl edit aop-backup-full.service):
+#   Environment=AOP_ENV_FILE=/etc/aop.env
+#   Environment=AOP_BACKUP_DIR=/var/backups/aop
+#   Environment=AOP_BACKUP_KEEP_DAYS=14
+#   Environment=AOP_BACKUP_REMOTE=backup@host:/srv/aop-backups
+Environment=AOP_ENV_FILE=/etc/aop.env
+Environment=AOP_BACKUP_DIR=/var/backups/aop
+Environment=AOP_BACKUP_KEEP_DAYS=14
+EnvironmentFile=-/etc/aop-backup-full.env
+ExecStart=/usr/local/bin/aop-backup-full
+Nice=10
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=multi-user.target

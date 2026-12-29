@@ -1,0 +1,65 @@
+# Production single-node Compose: Hub API + embedded gateway + per-user DSH supervisor.
+# TLS and per-user hostnames are terminated by a reverse proxy on the host
+# (see deploy/Caddyfile.example and deploy/nginx-aop.conf.example).
+#
+#   cp .env.example .env   # set HUB_JWT_SECRET, HUB_CREDENTIAL_ENCRYPTION_KEY,
+#                          # HUB_BACKUP_ENCRYPTION_KEY, HUB_BOOTSTRAP_TOKEN, SMTP...
+#   docker compose -f compose.prod.yaml build
+#   docker compose -f compose.prod.yaml up -d --wait
+#
+# Both published ports bind to host loopback only; never expose 8000 or 3080 directly.
+services:
+  hub:
+    build:
+      context: .
+      dockerfile: Dockerfile.dsh
+    env_file: .env
+    environment:
+      HUB_DATABASE_URL: sqlite:////data/hub.db
+      HUB_DSH_HOME_ROOT: /dsh/home
+      HUB_WORKSPACE_ROOT: /dsh/workspaces
+      HUB_DSH_LOG_DIR: /dsh/logs
+      HUB_DSH_NODE_BIN: /usr/local/bin/node
+      HUB_DSH_ENTRY_BIN: /usr/local/lib/node_modules/@deepseek-ai/dsh/lib/bin.js
+      HUB_DSH_SUPERVISOR_ENABLED: "true"
+      HUB_DSH_SUPERVISOR_SECONDS: "15"
+      HUB_DSH_GATEWAY_ENABLED: "true"
+      HUB_DSH_GATEWAY_HOST: "0.0.0.0"
+      HUB_DSH_GATEWAY_PORT: "3080"
+      HUB_LAUNCH_TICKET_SECONDS: "45"
+      HUB_DSH_ROLLOUT_ENABLED: "true"
+    ports:
+      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:3080:3080"
+    volumes:
+      - hub_data:/data
+      - dsh_home:/dsh/home
+      - dsh_workspace:/dsh/workspaces
+      - dsh_logs:/dsh/logs
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      # DSH native add-ons are copied to TMPDIR (/tmp) and dlopen'd; Docker's
+      # default tmpfs is noexec, which makes dlopen fail with "failed to map
+      # segment from shared object". Keep exec here; no-new-privileges and
+      # cap_drop ALL still apply.
+      - /tmp:rw,exec,nosuid,nodev,size=512m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 1024
+    mem_limit: 6g
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  hub_data:
+  dsh_home:
+  dsh_workspace:
+  dsh_logs:

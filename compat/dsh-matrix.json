@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "updated_at": "2026-12-27",
+  "node": {
+    "verified": "24.22.3",
+    "min": "24.9.0"
+  },
+  "dsh": {
+    "pinned": "0.2.2-rc.3",
+    "supported": [
+      "0.2.2-rc.3"
+    ],
+    "verified": {
+      "0.2.2-rc.3": [
+        "ubuntu-24.04",
+        "windows-11"
+      ]
+    },
+    "blocked": {}
+  }
+}

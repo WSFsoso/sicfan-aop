@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-29T09:21:09Z",
+  "verified_dsh_version": "0.2.2-rc.3",
+  "plugins": [
+    {
+      "name": "aop-dsh-terminal",
+      "version": "0.1.0",
+      "directory": "aop-terminal",
+      "verified_dsh_version": "0.2.2-rc.3",
+      "file_count": 14,
+      "tree_sha256": "72ed28bcedcca058b376a700203cba59980710b1469b491d33f2a7273a4af703",
+      "files": [
+        {
+          "path": "README.md",
+          "bytes": 5233,
+          "sha256": "8ec49fd06d885f9a66af2ca94f3c317d788c7a0ed8e283f1b9794f7a6089f85d"
+        },
+        {
+          "path": "connector/index.mjs",
+          "bytes": 15083,
+          "sha256": "5d0f84b767ccb39ccefd23001576929647c016b6d598bc13f9d92b23e2cebfa5"
+        },
+        {
+          "path": "connector/lib.mjs",
+          "bytes": 9863,
+          "sha256": "aa11900683aeb07c892b3d99094462d096f481494e32bfbe965799af5a721e84"
+        },
+        {
+          "path": "connector/lib.test.mjs",
+          "bytes": 4318,
+          "sha256": "f6c880ca0f9f272943b7ca1252288a4b78614a65d30fcbec84c4bca1556b70d9"
+        },
+        {
+          "path": "cordis.patch.yml",
+          "bytes": 62,
+          "sha256": "fc11a52ce5a16059571a41a97bb1fd0037641006dd6db66fd7469e07c93248c4"
+        },
+        {
+          "path": "docs/macos-verification.md",
+          "bytes": 4899,
+          "sha256": "cb772dd4a2cbf64ddd6eb106bad3b9968906bc1cca859679e71084fa458e35b1"
+        },
+        {
+          "path": "lib/client.js",
+          "bytes": 1875,
+          "sha256": "6b6bb152b72e959ebce2d4459103916d26754115d5e89e89357b4e188859b9fe"
+        },
+        {
+          "path": "lib/index.js",
+          "bytes": 26193,
+          "sha256": "55076188880197feb27750d0ddf7d7498fd878a46d7ecae72624ed8a38e6b286"
+        },
+        {
+          "path": "lib/secure-store.js",
+          "bytes": 6599,
+          "sha256": "7cb872d01265f6f1b6417a32b7972e3ebd8f6241d4c4014f2080e4c47ba0ed70"
+        },
+        {
+          "path": "native/macos-keychain.swift",
+          "bytes": 2057,
+          "sha256": "16dfe49d8c5c8cb6d09c29efdc094f83f81cd327b63633970c5c20af123b8d40"
+        },
+        {
+          "path": "package.json",
+          "bytes": 737,
+          "sha256": "4899f0e853cc2163f2c64c831689b9345e51df7e21deab21e9705f3a5bc86bc8"
+        },
+        {
+          "path": "scripts/build-macos-keychain.sh",
+          "bytes": 323,
+          "sha256": "594956ef28f367f39e903289f64a27c7ccdfdc12ae4f8b2af261f58e8f97448a"
+        },
+        {
+          "path": "scripts/macos-smoke.sh",
+          "bytes": 1915,
+          "sha256": "01d36efce123dd7ae3f7d1b2ea7900855fea91b75f22c00b859e5c7ed4dfc553"
+        },
+        {
+          "path": "test.mjs",
+          "bytes": 5286,
+          "sha256": "1aaf5b77b141e1a1553ce5a02c4d57ba2e408b0748be0db96fd0deb70ca5973f"
+        }
+      ]
+    }
+  ]
+}

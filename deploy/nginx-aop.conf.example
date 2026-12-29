@@ -1,0 +1,129 @@
+# Nginx reverse proxy template for AOP single-node production deployment.
+#
+# Topology (same as deploy/Caddyfile.example):
+#   hub.example.com    -> 127.0.0.1:8000  (AOP console/API)
+#   alice.example.com  -> 127.0.0.1:3080  (workspace gateway; Host selects workspace)
+#   bob.example.com    -> 127.0.0.1:3080
+#
+# Install:
+#   cp deploy/nginx-aop.conf.example /etc/nginx/conf.d/aop.conf
+#   # adjust server_name, certificate paths and upstream ports
+#   nginx -t && systemctl reload nginx
+#
+# Certificates: obtain with certbot (or your CA) before enabling TLS blocks.
+
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+# Shared proxy settings for AOP.
+upstream aop_hub {
+    server 127.0.0.1:8000;
+}
+
+upstream aop_workspace_gateway {
+    server 127.0.0.1:3080;
+}
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name hub.example.com alice.example.com bob.example.com;
+    return 301 https://$host$request_uri;
+}
+
+# AOP hub console and API.
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name hub.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/hub.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/hub.example.com/privkey.pem;
+
+    client_max_body_size 8m;
+
+    location / {
+        proxy_pass http://aop_hub;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_read_timeout 300s;
+    }
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+}
+
+# Per-user DSH workspace. Duplicate this block for each user hostname.
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name alice.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/alice.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/alice.example.com/privkey.pem;
+
+    client_max_body_size 100m;
+
+    location / {
+        proxy_pass http://aop_workspace_gateway;
+        proxy_http_version 1.1;
+        # Host is required by the gateway to select the workspace instance.
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        # WebSocket upgrade (DSH web terminal / live updates).
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_buffering off;
+        proxy_request_buffering off;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+        # The gateway itself adds Secure to DSH session cookies on https bindings.
+    }
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name bob.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/bob.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/bob.example.com/privkey.pem;
+
+    client_max_body_size 100m;
+
+    location / {
+        proxy_pass http://aop_workspace_gateway;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_buffering off;
+        proxy_request_buffering off;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+}

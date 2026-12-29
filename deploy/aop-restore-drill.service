@@ -1,0 +1,17 @@
+[Unit]
+Description=SicFAN encrypted backup restore drill (throwaway directory)
+After=aop.service
+
+[Service]
+Type=oneshot
+# Restores the newest archive in AOP_BACKUP_DIR into /var/tmp and deletes it
+# afterwards. Override paths with a drop-in if needed.
+Environment=AOP_ENV_FILE=/etc/aop.env
+Environment=AOP_BACKUP_DIR=/var/backups/aop
+EnvironmentFile=-/etc/aop-backup-full.env
+ExecStart=/usr/local/bin/aop-restore-drill
+Nice=15
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=multi-user.target

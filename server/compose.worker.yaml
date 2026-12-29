@@ -1,0 +1,32 @@
+services:
+  dsh-worker:
+    profiles: ["server-worker"]
+    build:
+      context: ../worker
+    env_file: ../worker/.env
+    environment:
+      HUB_BASE_URL: http://hub:8000
+      DSH_HOME: /dsh-home
+      WORKSPACE: /workspace
+    depends_on:
+      hub:
+        condition: service_healthy
+    volumes:
+      - dsh_home:/dsh-home
+      - dsh_workspace:/workspace
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 512
+    mem_limit: 2g
+    cpus: 1.5
+    stop_grace_period: 30s
+
+volumes:
+  dsh_home:
+  dsh_workspace:

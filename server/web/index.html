@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>SicFAN</title>
+    <link rel="icon" href="/web/favicon.png" type="image/png">
+    <link rel="stylesheet" href="/web/style.css?v=20261228D">
+  </head>
+  <body>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <main id="login-view" class="login-shell" hidden>
+      <section id="login-panel" class="login-card">
+        <div class="auth-logo"><img src="/web/mark.png" alt="SicFAN"></div>
+        <h1>SicFAN</h1>
+        <p class="eyebrow">WORKSPACE ORCHESTRATION</p>
+        <p class="muted">多用户 AI 工作区编排中枢 · 登录后进入自己的工作区、会话与任务。</p>
+        <form id="login-form" class="stack">
+          <label>用户名<input id="username" name="username" autocomplete="username" required></label>
+          <label>密码<input id="password" name="password" type="password" autocomplete="current-password" required></label>
+          <button type="submit" class="primary">登录</button>
+          <p id="login-error" class="error" hidden></p>
+        </form>
+        <div class="auth-links">
+          <button type="button" class="link-button" data-auth-mode="register">使用邀请注册</button>
+          <button type="button" class="link-button" data-auth-mode="forgot">忘记密码</button>
+        </div>
+        <p id="lifecycle-login-notice" class="notice" hidden></p>
+        <button id="bootstrap-link" type="button" class="link-button" hidden>初始化新管理员</button>
+      </section>
+
+      <section id="register-panel" class="login-card" hidden>
+        <div class="auth-logo"><img src="/web/mark.png" alt="SicFAN"></div>
+        <h1>完成注册</h1>
+        <p class="eyebrow">INVITE ONLY</p>
+        <p class="muted">邮箱由管理员邀请绑定。设置你自己的用户名和密码后即可登录。</p>
+        <form id="register-form" class="stack">
+          <label>邀请令牌<input id="invite-token" autocomplete="off" required></label>
+          <label>用户名<input id="register-username" autocomplete="username" pattern="[a-zA-Z0-9_.\-]{3,64}" required></label>
+          <label>显示名称<input id="register-display-name" maxlength="100" required></label>
+          <label>密码<input id="register-password" type="password" minlength="12" autocomplete="new-password" required></label>
+          <label>确认密码<input id="register-password-confirm" type="password" minlength="12" autocomplete="new-password" required></label>
+          <button type="submit" class="primary">创建账号</button>
+          <p id="register-error" class="error" hidden></p>
+        </form>
+        <div class="auth-links">
+          <button type="button" class="link-button" data-auth-mode="login">返回登录</button>
+        </div>
+      </section>
+
+      <section id="forgot-panel" class="login-card" hidden>
+        <div class="auth-logo"><img src="/web/mark.png" alt="SicFAN"></div>
+        <h1>找回密码</h1>
+        <p class="eyebrow">ACCOUNT RECOVERY</p>
+        <p class="muted">如果服务器已配置邮件，重置链接会发送到绑定邮箱；否则请联系管理员生成一次性恢复链接。</p>
+        <form id="forgot-form" class="stack">
+          <label>绑定邮箱<input id="forgot-email" type="email" autocomplete="email" required></label>
+          <button type="submit" class="primary">提交找回请求</button>
+          <p id="forgot-message" class="notice success" hidden></p>
+          <p id="forgot-error" class="error" hidden></p>
+        </form>
+        <div class="auth-links">
+          <button type="button" class="link-button" data-auth-mode="login">返回登录</button>
+          <button type="button" class="link-button" data-auth-mode="reset">已有恢复链接</button>
+        </div>
+      </section>
+
+      <section id="reset-panel" class="login-card" hidden>
+        <div class="auth-logo"><img src="/web/mark.png" alt="SicFAN"></div>
+        <h1>设置新密码</h1>
+        <p class="eyebrow">RESET PASSWORD</p>
+        <p class="muted">恢复链接只能使用一次，并会自动注销此前的所有会话。</p>
+        <form id="reset-form" class="stack">
+          <label>恢复令牌<input id="reset-token" autocomplete="off" required></label>
+          <label>新密码<input id="reset-password" type="password" minlength="12" autocomplete="new-password" required></label>
+          <label>确认新密码<input id="reset-password-confirm" type="password" minlength="12" autocomplete="new-password" required></label>
+          <button type="submit" class="primary">更新密码</button>
+          <p id="reset-message" class="notice success" hidden></p>
+          <p id="reset-error" class="error" hidden></p>
+        </form>
+        <div class="auth-links">
+          <button type="button" class="link-button" data-auth-mode="login">返回登录</button>
+        </div>
+      </section>
+    </main>
+
+    <main id="bootstrap-view" class="login-shell" hidden>
+      <section id="bootstrap-admin-panel" class="login-card" hidden>
+        <div class="auth-logo"><img src="/web/mark.png" alt="SicFAN"></div>
+        <h1>创建唯一管理员</h1>
+        <p class="eyebrow">FIRST RUN SETUP</p>
+        <p class="muted">系统尚未初始化。必须先创建一个管理员；其他功能在此之前保持锁定。管理员只能有一个，请保存好密码和恢复方式。</p>
+        <form id="bootstrap-form" class="stack">
+          <label>初始化令牌<input id="bootstrap-token" autocomplete="off" required minlength="32" placeholder="由服务器安装日志提供"></label>
+          <label>管理员用户名<input id="bootstrap-username" autocomplete="username" pattern="[a-zA-Z0-9_.\-]{3,64}" required></label>
+          <label>显示名称<input id="bootstrap-display-name" maxlength="100" required></label>
+          <label>邮箱（可选）<input id="bootstrap-email" type="email" autocomplete="email"></label>
+          <label>密码<input id="bootstrap-password" type="password" minlength="12" autocomplete="new-password" required></label>
+          <label>确认密码<input id="bootstrap-password-confirm" type="password" minlength="12" autocomplete="new-password" required></label>
+          <p class="eyebrow setup-heading">SMTP 邮件授权（必填）</p>
+          <p class="muted setup-hint">首次安装必须提供邮箱 SMTP 授权。提交时系统会实际连接服务器并完成加密与登录验证，失败则不会创建管理员。邀请、密码找回与账号生命周期通知都依赖它发送。</p>
+          <label>SMTP 主机<input id="bootstrap-smtp-host" autocomplete="off" required placeholder="smtp.qq.com / smtp.exmail.qq.com"></label>
+          <label>SMTP 端口<input id="bootstrap-smtp-port" type="number" min="1" max="65535" value="587" required></label>
+          <label>SMTP 账号<input id="bootstrap-smtp-username" type="email" autocomplete="off" required placeholder="发件邮箱或 SMTP 账号"></label>
+          <label>SMTP 授权码<input id="bootstrap-smtp-password" type="password" autocomplete="off" required placeholder="邮箱后台生成的 SMTP 授权码，不是登录密码"></label>
+          <label>发件人邮箱<input id="bootstrap-smtp-from" type="email" autocomplete="off" required placeholder="与账号相同或已授权发件地址"></label>
+          <label class="checkbox"><input id="bootstrap-smtp-starttls" type="checkbox" checked> 使用 STARTTLS（通常端口 587）</label>
+          <label class="checkbox"><input id="bootstrap-smtp-ssl" type="checkbox"> 使用 SSL/TLS（通常端口 465）</label>
+          <label>公网域名（可选）<input id="bootstrap-public-base-url" type="url" autocomplete="off" placeholder="https://hub.example.com"></label>
+          <p class="muted setup-hint">提供公网域名时，系统会从服务器回源请求 https://域名/api/v1/bootstrap/status，确认返回 200 且确为本系统后才保存；验证失败将拒绝。留空则后续在控制台按组网方式生成链接并自行转发。</p>
+          <button type="submit" class="primary">创建管理员并继续</button>
+          <p id="bootstrap-error" class="error" hidden></p>
+          <p id="bootstrap-skip-message" class="notice" hidden></p>
+        </form>
+        <div class="auth-links">
+          <button type="button" id="bootstrap-skip" class="link-button">暂时跳过</button>
+        </div>
+      </section>
+
+      <section id="bootstrap-user-panel" class="login-card" hidden>
+        <div class="auth-logo"><img src="/web/mark.png" alt="SicFAN"></div>
+        <h1>邀请第一位用户</h1>
+        <p class="eyebrow">OPTIONAL USER SETUP</p>
+        <p class="muted">用户将通过一次性邀请自行设置密码。此步骤可以跳过，之后仍可在用户管理中创建邀请。</p>
+        <form id="bootstrap-user-form" class="form-grid">
+          <label>用户邮箱<input id="bootstrap-user-email" type="email" required></label>
+          <button type="submit" class="primary">生成邀请</button>
+        </form>
+        <p id="bootstrap-invite-result" class="notice success" hidden></p>
+        <p id="bootstrap-user-error" class="error" hidden></p>
+        <div class="auth-links">
+          <button type="button" id="bootstrap-enter" class="link-button">进入控制台</button>
+          <button type="button" id="bootstrap-user-skip" class="link-button">跳过用户引导</button>
+        </div>
+      </section>
+    </main>
+
+    <div id="app-view" class="app-shell" hidden>
+      <aside class="sidebar" aria-label="侧边栏">
+        <div class="sidebar-brand">
+          <span class="brand-mark small"><img src="/web/mark.png" alt=""></span>
+          <div class="sidebar-brand-copy"><img class="sidebar-wordmark" src="/web/wordmark-white.png" alt="SicFAN"><small id="role-label"></small></div>
+          <button id="sidebar-toggle" class="sidebar-toggle" type="button" title="收起侧边栏" aria-label="收起侧边栏" aria-expanded="true"></button>
+        </div>
+        <nav id="nav" class="nav" aria-label="主导航"></nav>
+        <div class="sidebar-footer">
+          <span id="user-label"></span>
+          <button id="logout" class="text-button">退出</button>
+        </div>
+      </aside>
+      <main class="content">
+        <header class="content-header">
+          <div>
+            <p class="eyebrow" id="view-kicker">WORKSPACE</p>
+            <h1 id="view-title">概览</h1>
+          </div>
+          <div class="header-actions">
+            <button id="refresh" class="secondary">刷新</button>
+          </div>
+        </header>
+        <section id="view" class="view" aria-live="polite"></section>
+      </main>
+    </div>
+
+    <script src="/web/app.js?v=20261228D" defer></script>
+  </body>
+</html>
