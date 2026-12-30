@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-29T09:21:09Z",
+  "generated_at": "2026-12-30T13:28:19Z",
   "verified_dsh_version": "0.2.2-rc.3",
   "plugins": [
     {
@@ -9,12 +9,12 @@
       "directory": "aop-terminal",
       "verified_dsh_version": "0.2.2-rc.3",
       "file_count": 14,
-      "tree_sha256": "72ed28bcedcca058b376a700203cba59980710b1469b491d33f2a7273a4af703",
+      "tree_sha256": "aa7722622da5cb9c46d6db742df015ceaf9a7e84fe5ba664ca02508bbb438ca6",
       "files": [
         {
           "path": "README.md",
-          "bytes": 5233,
-          "sha256": "8ec49fd06d885f9a66af2ca94f3c317d788c7a0ed8e283f1b9794f7a6089f85d"
+          "bytes": 8250,
+          "sha256": "72721ec1ac6daa97f1e9c810e02fd8b176879c85c50fb9a15df011ebbbb4eb1c"
         },
         {
           "path": "connector/index.mjs",

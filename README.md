@@ -85,6 +85,27 @@ server/.venv/Scripts/python.exe simulation/run_demo.py --mock --reset
 
 连接真实 DSH（需先准备便携 Node + DSH 运行时并配置路径）可参考 `docs/local-simulation.md`。**注意**：本地跨机/域名演示中，浏览器访问控制台的地址必须与跳转回来的站点一致，否则 SameSite=Strict Cookie 不发送会导致 DSH 报 `authentication required`（请用 `http://aop.lan:8765/web/` 而非裸 IP）。
 
+## DSH 终端插件（aop-dsh-terminal）
+
+第一方终端插件位于 [`plugins/aop-terminal`](plugins/aop-terminal/README.md)，把本机 DSH 实例作为设备侧终端连接到 SicFAN，领取并执行 `dsh.run` / `shell.exec` 任务。仓库已标记 GitHub topic [`dsh-plugin`](https://github.com/topics/dsh-plugin)；DSH 当前没有官方插件市场，topic 是官方推荐的发现方式。
+
+前置条件：DSH `0.2.2-rc.3`（或兼容的 `0.2.x`）、Node.js `24+`、可用 `dsh` CLI 与 `pnpm`。
+
+**从 GitHub 直接安装**（插件在仓库子目录，spec 必须带 `path:`）：
+
+```bash
+dsh plugin --profile web add "github:WSFsoso/sicfan-aop#main&path:/plugins/aop-terminal"
+```
+
+生产使用建议把 `main` 换成完整提交 SHA；也可以克隆仓库后从本地目录安装：
+
+```bash
+git clone https://github.com/WSFsoso/sicfan-aop.git
+dsh plugin --profile web add "link:$(pwd)/sicfan-aop/plugins/aop-terminal"
+```
+
+安装后在 DSH Web → **Plugins** 启用 `aop-dsh-terminal`，然后在 DSH 会话执行 `/aop-pair <server-url> <pairing-code> [device-name]` 配对、`/aop-status` 查看状态。完整步骤（Windows 命令、更新/卸载、常见问题、安全边界与 macOS Keychain）见 [`plugins/aop-terminal/README.md`](plugins/aop-terminal/README.md)。
+
 ## 便携安装包（Windows / Linux / macOS）
 
 ```bash
